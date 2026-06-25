@@ -1,0 +1,56 @@
+================================================================
+  SHREYAS MANJUNATHA — PROMPT HISTORY
+  (Resume + Portfolio Website Build)
+================================================================
+
+----------------------------------------------------------------
+  PHASE 1: RESUME CREATION
+----------------------------------------------------------------
+
+[1] Generate a resume for me.
+
+[2] Here are my details:
+    - Name: Shreyas Manjunatha
+    - Email: shreyasmanjunatha0@gmail.com
+    - Phone: 9901766551
+    - Location: Bangalore
+    - LinkedIn: linkedin.com/in/shreyas-manjunatha-14a035385
+    - Education: NBIS (10th grade), Narayana Junior College (+1, +2)
+    - Target role: Software Engineer
+    - Projects: Anti-Theft System, React.js-based websites
+    - Involvement: GDG Dev Team Member (1 year)
+    - Skills: HTML, JavaScript, CSS, React.js
+
+[3] Clarifications provided:
+    - Currently a 1st-year student at REVA University,
+      B.E./B.Tech in Computer Science Engineering
+    - Anti-Theft System is a hardware/IoT project using a
+      microcontroller and sensors
+
+[4] Please format this neatly into a downloadable Word document
+    resume with clear sections.
+
+----------------------------------------------------------------
+  PHASE 2: PORTFOLIO WEBSITE
+----------------------------------------------------------------
+
+[5] Based on this resume, generate a portfolio website — make it
+    visually striking and distinctive.
+    [Attached: Shreyas_Manjunatha_Resume.docx]
+
+[6] Feedback: loved the result, no changes requested yet.
+
+----------------------------------------------------------------
+  POSSIBLE NEXT STEPS (not yet requested)
+----------------------------------------------------------------
+
+[7] Wire up real GitHub repo links for the two projects.
+
+[8] Add a "Download Resume" button linking to the Word/PDF resume.
+
+[9] Explore an alternate color direction or add a subtle intro
+    animation.
+
+================================================================
+  END OF PROMPT HISTORY
+================================================================
