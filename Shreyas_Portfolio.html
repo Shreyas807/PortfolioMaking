@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shreyas Manjunatha — Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pcb-green: #0B3D2E;
+    --pcb-green-deep: #07261C;
+    --copper: #C97B3D;
+    --copper-bright: #E0944F;
+    --cream: #F0EDE4;
+    --ink: #15191A;
+    --signal-blue: #3E7CB1;
+    --line: rgba(240,237,228,0.14);
+    --mono: 'Space Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--pcb-green-deep);
+    color:var(--cream);
+    font-family:var(--sans);
+    overflow-x:hidden;
+  }
+
+  ::selection{background:var(--copper);color:var(--ink);}
+
+  a{color:inherit;}
+
+  /* ---------- background trace texture ---------- */
+  .trace-bg{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    opacity:0.5;
+  }
+  .trace-bg svg{width:100%;height:100%;}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:fixed;
+    top:0;left:0;right:0;
+    z-index:50;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:22px 6vw;
+    background:linear-gradient(to bottom, rgba(7,38,28,0.92), rgba(7,38,28,0));
+    backdrop-filter:blur(2px);
+  }
+  .logo{
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:0.5px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .logo .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--copper-bright);
+    box-shadow:0 0 8px var(--copper-bright);
+    animation:pulse 2.2s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;}
+    50%{opacity:0.35;}
+  }
+  .nav-links{
+    display:flex;gap:34px;
+    font-family:var(--mono);
+    font-size:13px;
+  }
+  .nav-links a{
+    text-decoration:none;
+    color:var(--cream);
+    opacity:0.7;
+    position:relative;
+    transition:opacity .2s;
+  }
+  .nav-links a:hover{opacity:1;}
+  .nav-links a::before{
+    content:'> ';
+    color:var(--copper);
+    opacity:0;
+    transition:opacity .2s;
+  }
+  .nav-links a:hover::before{opacity:1;}
+
+  @media (max-width:700px){
+    .nav-links{display:none;}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    z-index:2;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:0 6vw;
+  }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--copper-bright);
+    letter-spacing:2px;
+    margin-bottom:18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow .rule{
+    width:40px;height:1px;
+    background:var(--copper-bright);
+  }
+
+  .hero h1{
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:clamp(40px, 8vw, 92px);
+    line-height:1.02;
+    letter-spacing:-1px;
+    color:var(--cream);
+  }
+  .hero h1 .accent{color:var(--copper-bright);}
+
+  .hero-sub{
+    margin-top:26px;
+    max-width:560px;
+    font-size:clamp(16px,2vw,19px);
+    line-height:1.6;
+    color:rgba(240,237,228,0.78);
+  }
+  .hero-sub strong{color:var(--cream);font-weight:600;}
+
+  .hero-ctas{
+    margin-top:42px;
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.5px;
+    padding:14px 26px;
+    border-radius:2px;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .btn-primary{
+    background:var(--copper-bright);
+    color:var(--ink);
+    font-weight:700;
+  }
+  .btn-primary:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 24px rgba(224,148,79,0.35);
+  }
+  .btn-ghost{
+    border:1px solid var(--line);
+    color:var(--cream);
+  }
+  .btn-ghost:hover{
+    border-color:var(--copper-bright);
+    transform:translateY(-2px);
+  }
+
+  .scroll-cue{
+    position:absolute;
+    bottom:36px;left:6vw;
+    font-family:var(--mono);
+    font-size:11px;
+    color:rgba(240,237,228,0.45);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .scroll-cue .wire{
+    width:1px;height:34px;
+    background:linear-gradient(to bottom, var(--copper-bright), transparent);
+  }
+
+  /* ---------- section shell ---------- */
+  section{
+    position:relative;
+    z-index:2;
+    padding:120px 6vw;
+  }
+  .section-tag{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--copper-bright);
+    letter-spacing:2px;
+    margin-bottom:10px;
+  }
+  .section-title{
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:clamp(28px,4vw,42px);
+    margin-bottom:50px;
+    display:flex;
+    align-items:baseline;
+    gap:16px;
+  }
+  .section-title .num{
+    color:rgba(240,237,228,0.3);
+    font-size:0.5em;
+  }
+
+  /* ---------- about / datasheet ---------- */
+  .datasheet{
+    border:1px solid var(--line);
+    background:rgba(240,237,228,0.03);
+    border-radius:3px;
+    overflow:hidden;
+    max-width:900px;
+  }
+  .datasheet-row{
+    display:grid;
+    grid-template-columns:180px 1fr;
+    border-bottom:1px solid var(--line);
+  }
+  .datasheet-row:last-child{border-bottom:none;}
+  .datasheet-row .label{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--copper-bright);
+    padding:18px 22px;
+    background:rgba(201,123,61,0.06);
+    letter-spacing:1px;
+  }
+  .datasheet-row .value{
+    padding:18px 22px;
+    font-size:15px;
+    line-height:1.6;
+    color:rgba(240,237,228,0.85);
+  }
+  @media (max-width:600px){
+    .datasheet-row{grid-template-columns:1fr;}
+    .datasheet-row .label{padding:14px 18px 4px;}
+    .datasheet-row .value{padding:4px 18px 16px;}
+  }
+
+  /* ---------- projects ---------- */
+  .projects-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:28px;
+  }
+  @media (max-width:800px){
+    .projects-grid{grid-template-columns:1fr;}
+  }
+
+  .project-card{
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:32px;
+    position:relative;
+    background:linear-gradient(160deg, rgba(240,237,228,0.04), rgba(240,237,228,0));
+    transition:border-color .25s, transform .25s;
+    overflow:hidden;
+  }
+  .project-card:hover{
+    border-color:var(--copper);
+    transform:translateY(-4px);
+  }
+  .project-card::before{
+    content:'';
+    position:absolute;
+    top:-1px;right:-1px;
+    width:64px;height:64px;
+    background:
+      linear-gradient(135deg, transparent 49%, var(--copper) 50%, transparent 51%);
+    opacity:0.18;
+  }
+  .project-index{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--copper-bright);
+    margin-bottom:18px;
+    display:block;
+  }
+  .project-card h3{
+    font-family:var(--mono);
+    font-size:22px;
+    margin-bottom:14px;
+    color:var(--cream);
+  }
+  .project-card p{
+    font-size:14.5px;
+    line-height:1.7;
+    color:rgba(240,237,228,0.72);
+    margin-bottom:18px;
+  }
+  .tag-row{
+    display:flex;flex-wrap:wrap;gap:8px;
+    margin-bottom:18px;
+  }
+  .tag{
+    font-family:var(--mono);
+    font-size:11px;
+    padding:5px 10px;
+    border:1px solid var(--line);
+    border-radius:20px;
+    color:rgba(240,237,228,0.7);
+  }
+  .project-card .schematic{
+    width:100%;
+    height:90px;
+    margin-top:6px;
+  }
+
+  /* ---------- skills ---------- */
+  .skill-board{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    max-width:980px;
+  }
+  .skill-cell{
+    background:var(--pcb-green-deep);
+    padding:28px 24px;
+  }
+  .skill-cell h4{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--copper-bright);
+    letter-spacing:1.5px;
+    margin-bottom:16px;
+  }
+  .skill-list{list-style:none;}
+  .skill-list li{
+    font-size:14.5px;
+    padding:6px 0;
+    color:rgba(240,237,228,0.85);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .skill-list li::before{
+    content:'';
+    width:6px;height:6px;
+    border-radius:50%;
+    background:var(--copper);
+    flex-shrink:0;
+  }
+
+  /* ---------- timeline ---------- */
+  .timeline{
+    max-width:760px;
+    border-left:1px solid var(--line);
+    padding-left:40px;
+    position:relative;
+  }
+  .tl-item{
+    position:relative;
+    padding-bottom:46px;
+  }
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{
+    content:'';
+    position:absolute;
+    left:-46px;top:4px;
+    width:11px;height:11px;
+    border-radius:50%;
+    background:var(--pcb-green-deep);
+    border:2px solid var(--copper-bright);
+  }
+  .tl-when{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--copper-bright);
+    margin-bottom:6px;
+  }
+  .tl-item h4{
+    font-size:17px;
+    margin-bottom:6px;
+    color:var(--cream);
+  }
+  .tl-item p{
+    font-size:14.5px;
+    color:rgba(240,237,228,0.7);
+    line-height:1.6;
+  }
+
+  /* ---------- contact ---------- */
+  .contact-wrap{
+    text-align:left;
+    max-width:680px;
+  }
+  .contact-wrap .section-title{margin-bottom:24px;}
+  .contact-lead{
+    font-size:17px;
+    line-height:1.7;
+    color:rgba(240,237,228,0.78);
+    margin-bottom:38px;
+  }
+  .contact-links{
+    display:flex;
+    flex-direction:column;
+    gap:0;
+    border-top:1px solid var(--line);
+  }
+  .contact-link{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 4px;
+    border-bottom:1px solid var(--line);
+    text-decoration:none;
+    transition:padding-left .2s, color .2s;
+  }
+  .contact-link:hover{
+    padding-left:14px;
+    color:var(--copper-bright);
+  }
+  .contact-link .ctype{
+    font-family:var(--mono);
+    font-size:12px;
+    color:rgba(240,237,228,0.45);
+    letter-spacing:1px;
+  }
+  .contact-link .cval{
+    font-family:var(--mono);
+    font-size:15px;
+  }
+  .contact-link .arrow{
+    font-family:var(--mono);
+    transition:transform .2s;
+  }
+  .contact-link:hover .arrow{transform:translateX(4px);}
+
+  footer{
+    text-align:center;
+    padding:30px 6vw 50px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:rgba(240,237,228,0.35);
+    position:relative;
+    z-index:2;
+  }
+
+  /* reveal animation */
+  .reveal{
+    opacity:0;
+    transform:translateY(24px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.in{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+
+  :focus-visible{
+    outline:2px solid var(--copper-bright);
+    outline-offset:3px;
+  }
+</style>
+</head>
+<body>
+
+<div class="trace-bg" id="traceBg"></div>
+
+<nav>
+  <div class="logo"><span class="dot"></span>S.MANJUNATHA</div>
+  <div class="nav-links">
+    <a href="#about">about</a>
+    <a href="#projects">projects</a>
+    <a href="#skills">skills</a>
+    <a href="#timeline">timeline</a>
+    <a href="#contact">contact</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow"><span class="rule"></span>CSE '29 · REVA UNIVERSITY · BANGALORE</div>
+  <h1>Shreyas<br>Manjunatha<span class="accent">.</span></h1>
+  <p class="hero-sub">I build things on <strong>both sides of the wire</strong> — circuits that sense the physical world, and interfaces that make sense of it on screen. First-year CSE student, hardware tinkerer, React developer.</p>
+  <div class="hero-ctas">
+    <a href="#projects" class="btn btn-primary">VIEW PROJECTS →</a>
+    <a href="#contact" class="btn btn-ghost">GET IN TOUCH</a>
+  </div>
+  <div class="scroll-cue"><span class="wire"></span>SCROLL</div>
+</section>
+
+<section id="about">
+  <div class="section-tag">01 / OVERVIEW</div>
+  <h2 class="section-title">Spec Sheet<span class="num">&lt;profile&gt;</span></h2>
+  <div class="datasheet reveal">
+    <div class="datasheet-row">
+      <div class="label">ROLE</div>
+      <div class="value">Aspiring Software Engineer — front-end development &amp; embedded systems</div>
+    </div>
+    <div class="datasheet-row">
+      <div class="label">EDUCATION</div>
+      <div class="value">B.E./B.Tech, Computer Science Engineering — Reva University, Bangalore (1st Year, in progress)</div>
+    </div>
+    <div class="datasheet-row">
+      <div class="label">BACKGROUND</div>
+      <div class="value">Narayana Junior College (XI–XII, PCM) → NBIS (X)</div>
+    </div>
+    <div class="datasheet-row">
+      <div class="label">FOCUS</div>
+      <div class="value">React.js web interfaces, microcontroller-based hardware projects, and the gap between the two</div>
+    </div>
+    <div class="datasheet-row">
+      <div class="label">COMMUNITY</div>
+      <div class="value">Dev Team Member, Google Developer Groups (GDG) — 1 year</div>
+    </div>
+    <div class="datasheet-row">
+      <div class="label">LOCATION</div>
+      <div class="value">Bangalore, India</div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-tag">02 / BUILDS</div>
+  <h2 class="section-title">Projects<span class="num">&lt;2 shipped&gt;</span></h2>
+  <div class="projects-grid">
+
+    <div class="project-card reveal">
+      <span class="project-index">PRJ-001 · HARDWARE</span>
+      <h3>Anti-Theft Security System</h3>
+      <p>A hardware-based security system built around a microcontroller. Integrates motion/access sensors to detect unauthorized movement and trigger a real-time alert — designed, wired, and programmed from a bare circuit to a working prototype.</p>
+      <div class="tag-row">
+        <span class="tag">Microcontroller</span>
+        <span class="tag">Sensor Interfacing</span>
+        <span class="tag">Circuit Design</span>
+        <span class="tag">Embedded C</span>
+      </div>
+      <svg class="schematic" viewBox="0 0 300 90" fill="none">
+        <line x1="10" y1="45" x2="60" y2="45" stroke="#C97B3D" stroke-width="2"/>
+        <rect x="60" y="25" width="40" height="40" rx="3" stroke="#C97B3D" stroke-width="2"/>
+        <line x1="100" y1="45" x2="140" y2="45" stroke="#C97B3D" stroke-width="2"/>
+        <circle cx="155" cy="45" r="15" stroke="#E0944F" stroke-width="2"/>
+        <line x1="170" y1="45" x2="210" y2="45" stroke="#C97B3D" stroke-width="2"/>
+        <rect x="210" y="30" width="30" height="30" rx="15" stroke="#C97B3D" stroke-width="2"/>
+        <line x1="240" y1="45" x2="290" y2="45" stroke="#C97B3D" stroke-width="2"/>
+        <circle cx="10" cy="45" r="3" fill="#E0944F"/>
+        <circle cx="290" cy="45" r="3" fill="#E0944F"/>
+      </svg>
+    </div>
+
+    <div class="project-card reveal">
+      <span class="project-index">PRJ-002 · SOFTWARE</span>
+      <h3>React.js Web Interfaces</h3>
+      <p>A set of responsive websites built with React.js, HTML, CSS and JavaScript — focused on reusable component architecture, clean layout systems, and interfaces that stay usable across screen sizes.</p>
+      <div class="tag-row">
+        <span class="tag">React.js</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">HTML/CSS</span>
+        <span class="tag">Responsive UI</span>
+      </div>
+      <svg class="schematic" viewBox="0 0 300 90" fill="none">
+        <rect x="10" y="15" width="60" height="60" rx="3" stroke="#C97B3D" stroke-width="2"/>
+        <line x1="20" y1="32" x2="60" y2="32" stroke="#C97B3D" stroke-width="1.5"/>
+        <line x1="20" y1="44" x2="50" y2="44" stroke="#C97B3D" stroke-width="1.5"/>
+        <line x1="70" y1="45" x2="120" y2="45" stroke="#C97B3D" stroke-width="2"/>
+        <rect x="120" y="20" width="60" height="50" rx="3" stroke="#E0944F" stroke-width="2"/>
+        <line x1="130" y1="35" x2="170" y2="35" stroke="#E0944F" stroke-width="1.5"/>
+        <line x1="130" y1="47" x2="160" y2="47" stroke="#E0944F" stroke-width="1.5"/>
+        <line x1="130" y1="59" x2="150" y2="59" stroke="#E0944F" stroke-width="1.5"/>
+        <line x1="180" y1="45" x2="230" y2="45" stroke="#C97B3D" stroke-width="2"/>
+        <rect x="230" y="22" width="60" height="46" rx="3" stroke="#C97B3D" stroke-width="2"/>
+      </svg>
+    </div>
+
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-tag">03 / STACK</div>
+  <h2 class="section-title">Toolbox<span class="num">&lt;current&gt;</span></h2>
+  <div class="skill-board reveal">
+    <div class="skill-cell">
+      <h4>LANGUAGES &amp; WEB</h4>
+      <ul class="skill-list">
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>React.js</li>
+      </ul>
+    </div>
+    <div class="skill-cell">
+      <h4>HARDWARE</h4>
+      <ul class="skill-list">
+        <li>Microcontroller Programming</li>
+        <li>Circuit Design</li>
+        <li>Sensor Integration</li>
+      </ul>
+    </div>
+    <div class="skill-cell">
+      <h4>WORKING STYLE</h4>
+      <ul class="skill-list">
+        <li>Teamwork</li>
+        <li>Communication</li>
+        <li>Problem-Solving</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="timeline">
+  <div class="section-tag">04 / TRACE</div>
+  <h2 class="section-title">Path So Far<span class="num">&lt;log&gt;</span></h2>
+  <div class="timeline reveal">
+    <div class="tl-item">
+      <div class="tl-when">CLASS X</div>
+      <h4>NBIS</h4>
+      <p>Foundational schooling — first exposure to structured problem-solving.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-when">CLASS XI – XII</div>
+      <h4>Narayana Junior College, Bangalore</h4>
+      <p>PCM stream — built the math/physics base that hardware projects later ran on.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-when">ONGOING · 1 YEAR</div>
+      <h4>Google Developer Groups (GDG) — Dev Team Member</h4>
+      <p>Active in a student developer community; involved in dev-focused activities, technical sessions, and events.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-when">PRESENT</div>
+      <h4>B.E./B.Tech CSE — Reva University</h4>
+      <p>1st year. Currently deepening core CS fundamentals alongside personal projects.</p>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact-wrap">
+    <div class="section-tag">05 / CONNECT</div>
+    <h2 class="section-title">Let's Build<span class="num">&lt;something&gt;</span></h2>
+    <p class="contact-lead">Open to internship opportunities in software engineering — and always up for talking React, embedded systems, or the next project.</p>
+    <div class="contact-links reveal">
+      <a class="contact-link" href="mailto:shreyasmanjunatha0@gmail.com">
+        <span><span class="ctype">EMAIL&nbsp;&nbsp;</span><span class="cval">shreyasmanjunatha0@gmail.com</span></span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="contact-link" href="tel:+919901766551">
+        <span><span class="ctype">PHONE&nbsp;&nbsp;</span><span class="cval">+91 99017 66551</span></span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="contact-link" href="https://www.linkedin.com/in/shreyas-manjunatha-14a035385/" target="_blank" rel="noopener">
+        <span><span class="ctype">LINKEDIN&nbsp;&nbsp;</span><span class="cval">/in/shreyas-manjunatha</span></span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="contact-link" href="#">
+        <span><span class="ctype">LOCATION&nbsp;&nbsp;</span><span class="cval">Bangalore, India</span></span>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>BUILT BY SHREYAS MANJUNATHA · BANGALORE · {{YEAR}}</footer>
+
+<script>
+  document.querySelector('footer').textContent =
+    document.querySelector('footer').textContent.replace('{{YEAR}}', new Date().getFullYear());
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // Generative circuit-trace background
+  (function(){
+    const container = document.getElementById('traceBg');
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns,"svg");
+    svg.setAttribute("viewBox","0 0 1000 1000");
+    svg.setAttribute("preserveAspectRatio","none");
+    container.appendChild(svg);
+
+    const W = 1000, H = 1000;
+    const cols = 8, rows = 8;
+    const stepX = W/cols, stepY = H/rows;
+    const copper = "#C97B3D";
+
+    function path(d, opacity){
+      const p = document.createElementNS(ns,"path");
+      p.setAttribute("d", d);
+      p.setAttribute("stroke", copper);
+      p.setAttribute("stroke-width","1");
+      p.setAttribute("fill","none");
+      p.setAttribute("opacity", opacity);
+      svg.appendChild(p);
+      return p;
+    }
+
+    function dot(x,y,r,opacity){
+      const c = document.createElementNS(ns,"circle");
+      c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("r",r);
+      c.setAttribute("fill",copper);
+      c.setAttribute("opacity",opacity);
+      svg.appendChild(c);
+    }
+
+    const nodes = [];
+    for(let i=0;i<=cols;i++){
+      for(let j=0;j<=rows;j++){
+        if(Math.random() > 0.55){
+          nodes.push({x:i*stepX, y:j*stepY});
+        }
+      }
+    }
+
+    nodes.forEach((n,idx) => {
+      const next = nodes[idx+1];
+      if(next && Math.random() > 0.4){
+        const midX = next.x;
+        const midY = n.y;
+        const d = `M ${n.x} ${n.y} L ${midX} ${midY} L ${next.x} ${next.y}`;
+        path(d, (Math.random()*0.15+0.05).toFixed(2));
+      }
+      if(Math.random() > 0.7){
+        dot(n.x, n.y, 2.5, 0.25);
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>
